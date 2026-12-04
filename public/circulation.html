@@ -440,8 +440,9 @@
       try {
         await sim.startArMode({ overlayRootEl: arOverlay, videoEl: arVideo });
       } catch (err) {
+        const reason = err && err.message ? `（${err.name || 'Error'}: ${err.message}）` : '';
         arCapNote.textContent =
-          '無法開啟相機或 AR（可能未允許相機權限或此裝置無相機）；您仍可直接使用下方 3D 搏動心臟、心電圖與肺／體循環模擬。';
+          `無法開啟相機或 AR${reason}：請確認使用 Chrome／Safari 開啟（不要用 LINE 內建瀏覽器）並允許相機權限；您仍可直接使用下方 3D 搏動心臟、心電圖與肺／體循環模擬。`;
       }
     });
 

@@ -583,44 +583,55 @@ export function createHeart3DSimulation(mountEl, config) {
       const supportsWebXr = await this.isWebXrArSupported();
 
       if (supportsWebXr) {
-        const sessionInit = {
-          requiredFeatures: ['local'],
-          optionalFeatures: ['hit-test', 'dom-overlay'],
-        };
-        if (overlayRootEl) {
-          sessionInit.domOverlay = { root: overlayRootEl };
+        try {
+          // 啟動 WebXR 前先讓 domOverlay 容器可見，避免部分 Android Chrome 版本拒絕隱藏元素作為 domOverlay
+          if (overlayRootEl) overlayRootEl.classList.add('is-active');
+
+          const sessionInit = {
+            optionalFeatures: ['local', 'hit-test', 'dom-overlay'],
+          };
+          if (overlayRootEl) {
+            sessionInit.domOverlay = { root: overlayRootEl };
+          }
+          const session = await navigator.xr.requestSession('immersive-ar', sessionInit);
+          activeXrSession = session;
+          arMode = 'webxr';
+          arPlacedOnSurface = false;
+          lastXrTs = 0;
+
+          scene.background = null;
+          controls.enabled = false;
+          worldRoot.position.set(0, -0.04, -0.65);
+          worldRoot.rotation.set(0, 0, 0);
+          worldRoot.scale.setScalar(arScaleFactor);
+
+          session.addEventListener('select', () => {
+            placeHeartAtReticle();
+          });
+          session.addEventListener('end', () => {
+            activeXrSession = null;
+            restoreFromAr();
+          });
+
+          try {
+            renderer.xr.setReferenceSpaceType('local');
+          } catch {
+            // 若不支援 local 則沿用瀏覽器預設參考空間
+          }
+          await renderer.xr.setSession(session);
+
+          if (typeof config.onArStateChange === 'function') {
+            config.onArStateChange({ active: true, mode: 'webxr' });
+          }
+          return { mode: 'webxr' };
+        } catch (xrErr) {
+          // WebXR 啟動失敗時，自動退回後鏡頭即時相機 AR 模式而非直接中斷
+          if (overlayRootEl) overlayRootEl.classList.remove('is-active');
+          console.warn('WebXR AR fallback to camera mode:', xrErr);
         }
-        const session = await navigator.xr.requestSession('immersive-ar', sessionInit);
-        activeXrSession = session;
-        arMode = 'webxr';
-        arPlacedOnSurface = false;
-        lastXrTs = 0;
-
-        scene.background = null;
-        controls.enabled = false;
-        // 一進 AR 先將心臟立於前方 65 公分處，讓使用者立刻看到搏動與血流；點畫面即可貼合到偵測的桌面
-        worldRoot.position.set(0, -0.04, -0.65);
-        worldRoot.rotation.set(0, 0, 0);
-        worldRoot.scale.setScalar(arScaleFactor);
-
-        session.addEventListener('select', () => {
-          placeHeartAtReticle();
-        });
-        session.addEventListener('end', () => {
-          activeXrSession = null;
-          restoreFromAr();
-        });
-
-        renderer.xr.setReferenceSpaceType('local');
-        await renderer.xr.setSession(session);
-
-        if (typeof config.onArStateChange === 'function') {
-          config.onArStateChange({ active: true, mode: 'webxr' });
-        }
-        return { mode: 'webxr' };
       }
 
-      // 替代方案：後鏡頭即時相機背景（適用於 iOS Safari 或不支援 WebXR 之裝置）
+      // 替代方案：後鏡頭即時相機背景（適用於 iOS Safari 或 WebXR 啟動失敗時）
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('NO_CAMERA_API');
       }
