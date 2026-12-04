@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心臟跳動與血液循環｜人體心臟構造 AR／VR 教材</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    .sim-stage {
+      position: relative;
+      block-size: clamp(360px, 56dvh, 540px);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f1724;
+      margin-block-end: 12px;
+    }
+
+    .sim-legend-overlay {
+      position: absolute;
+      inset-block-end: 10px;
+      inset-inline-start: 10px;
+      inset-inline-end: 10px;
+      z-index: 6;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .sim-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 36, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>人體心臟構造 AR／VR 教材</span>
+      </a>
+      <nav aria-label="主要導覽">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">首頁</a></li>
+          <li><a class="nav-link" href="./ar.html?mode=preview">3D 預覽</a></li>
+          <li><a class="nav-link" href="./ar.html?mode=ar">手機 AR</a></li>
+          <li><a class="nav-link" href="./vr.html">VR 體驗</a></li>
+          <li><a class="nav-link" href="./circulation.html" aria-current="page">心跳與循環</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main" tabindex="-1">
+    <div style="margin-bottom: 18px;">
+      <div class="eyebrow">3D 即時搏動＋脈動血流模擬｜共用 public/models/heart.glb</div>
+      <h1>心臟跳動與血液循環（3D 動態模擬）</h1>
+      <p class="lead" style="margin-bottom: 10px;">
+        直接驅動共用 3D 心臟模型進行<strong>「心房先收縮 ➔ 心室再收縮 ➔ 動脈脈動擴張 ➔ 舒張充盈」</strong>兩段式搏動，
+        並以半透明心肌透視內部 3D 藍／紅脈動血流與肺部氣體交換（可 360° 拖曳旋轉與縮放）。
+      </p>
+    </div>
+
+    <div class="split-learn-grid">
+      <!-- 左側／上方：Three.js 即時 3D 搏動心臟＋3D 脈動血流 -->
+      <section class="panel" aria-label="3D 即時搏動心臟與脈動血流場景">
+        <h2 style="font-size: 1.15rem; margin-bottom: 10px;">3D 心臟即時搏動與內部血流（可拖曳旋轉／縮放）</h2>
+
+        <div id="sim-stage" class="sim-stage">
+          <div id="pulse-badge" class="viewer-pulse-badge" aria-live="polite">教學示意：正在載入 3D 心臟…</div>
+          <div id="sim-canvas-host" style="inline-size: 100%; block-size: 100%;"></div>
+          <div class="sim-legend-overlay" aria-hidden="true">
+            <span class="sim-pill">🔵 藍箭頭：含氧較少血</span>
+            <span class="sim-pill">🔴 紅箭頭：含氧較多血</span>
+            <span class="sim-pill">🟢 上方肺環：吸 O₂／排 CO₂</span>
+          </div>
+          <div id="viewer-loading" class="viewer-loading" style="background: rgba(15, 23, 36, 0.88); color: #f8fafc;">
+            正在載入共用 3D 模型（models/heart.glb）…
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="3D 心臟顯示與動態開關" style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-primary" id="btn-xray" aria-pressed="true">心肌半透明透視：開</button>
+          <button type="button" class="btn btn-teal" id="btn-flow" aria-pressed="true">3D 血流導管：開</button>
+          <button type="button" class="btn btn-indigo" id="btn-beat" aria-pressed="true">3D 心臟搏動：開</button>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="快速切換心臟視角" style="margin-bottom: 12px;">
+          <span class="toolbar-label">視角：</span>
+          <button type="button" class="btn btn-secondary" data-preset="front">前面觀</button>
+          <button type="button" class="btn btn-secondary" data-preset="back">背面（左心房）</button>
+          <button type="button" class="btn btn-secondary" data-preset="right">右側（腔靜脈）</button>
+          <button type="button" class="btn btn-secondary" data-preset="left">左側（主動脈）</button>
+          <button type="button" class="btn btn-secondary" id="btn-reset-cam">重置視角</button>
+        </div>
+
+        <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);">
+          <strong>教學模擬說明</strong>：原始 <code>public/models/heart.glb</code> 為靜態解剖網格（不含內建動畫），本頁以程式將其 11 個解剖部位分組驅動，呈現依 NHLBI 生理順序設計的教學搏動與脈動血流。
+          如需體驗 <a href="./ar.html?mode=ar">手機 AR 桌面投影</a> 或 <a href="./vr.html">VR 頭顯沉浸觀察室</a>，皆共用同一份 <code>heart.glb</code>。
+        </p>
+      </section>
+
+      <!-- 右側／下方：同步控制列、平面圖解與 11 步驟循環 -->
+      <section class="panel" aria-label="心臟跳動與血液循環互動控制與圖解">
+        <div id="circulation-mount"></div>
+      </section>
+    </div>
+
+    <!-- 下方擴充區：心臟四大腔室解剖導覽 ＋ 血液流動到全身（體循環） -->
+    <div id="anatomy-body-mount" style="margin-top: 24px;"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div id="license-footer" class="footer-inner"></div>
+  </footer>
+
+  <script type="module">
+    import { MODEL_CONFIG, renderLicenseBlock } from './js/model-config.js';
+    import { mountCirculationWidget } from './js/circulation-widget.js';
+    import { createHeart3DSimulation } from './js/heart-3d-sim.js';
+    import { mountAnatomyAndBodyFlow } from './js/anatomy-guide.js';
+
+    const loadingEl = document.getElementById('viewer-loading');
+    const pulseBadge = document.getElementById('pulse-badge');
+    const xrayBtn = document.getElementById('btn-xray');
+    const flowBtn = document.getElementById('btn-flow');
+    const beatBtn = document.getElementById('btn-beat');
+
+    let anatomyGuide = null;
+
+    const sim = createHeart3DSimulation(document.getElementById('sim-canvas-host'), {
+      modelUrl: MODEL_CONFIG.modelUrl,
+      onLoaded() {
+        loadingEl.classList.add('is-hidden');
+      },
+      onError() {
+        loadingEl.textContent = '3D 模型載入失敗，請確認本機伺服器已啟動且 public/models/heart.glb 存在。';
+      },
+      onMeshPick(nodeId) {
+        if (anatomyGuide) {
+          anatomyGuide.selectAnatomy(nodeId, true);
+        }
+      },
+    });
+
+    let xrayOn = true;
+    let flowOn = true;
+    let beatOn = true;
+
+    xrayBtn.addEventListener('click', () => {
+      xrayOn = !xrayOn;
+      sim.setXrayMode(xrayOn);
+      xrayBtn.setAttribute('aria-pressed', String(xrayOn));
+      xrayBtn.textContent = xrayOn ? '心肌半透明透視：開' : '心肌半透明透視：關（實體）';
+    });
+
+    flowBtn.addEventListener('click', () => {
+      flowOn = !flowOn;
+      sim.setFlowVisible(flowOn);
+      flowBtn.setAttribute('aria-pressed', String(flowOn));
+      flowBtn.textContent = flowOn ? '3D 血流導管：開' : '3D 血流導管：關';
+    });
+
+    beatBtn.addEventListener('click', () => {
+      beatOn = !beatOn;
+      sim.setBeatVisible(beatOn);
+      beatBtn.setAttribute('aria-pressed', String(beatOn));
+      beatBtn.textContent = beatOn ? '3D 心臟搏動：開' : '3D 心臟搏動：關';
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => sim.setCameraPreset(btn.dataset.preset));
+    });
+    document.getElementById('btn-reset-cam').addEventListener('click', () => sim.resetView());
+
+    const stepPresetMap = {
+      'vena-cava': 'right',
+      'right-atrium': 'right',
+      'right-ventricle': 'front',
+      'pulmonary-artery': 'front',
+      'lung-exchange': 'front',
+      'pulmonary-vein': 'back',
+      'left-atrium': 'back',
+      'left-ventricle': 'left',
+      aorta: 'left',
+    };
+
+    anatomyGuide = mountAnatomyAndBodyFlow(document.getElementById('anatomy-body-mount'), {
+      onSelectAnatomy(profile) {
+        sim.highlightAnatomy(profile.id);
+        if (profile.cameraPreset) {
+          sim.setCameraPreset(profile.cameraPreset);
+        }
+        if (profile.id === 'right-ventricle' || profile.id === 'left-ventricle') {
+          xrayOn = true;
+          xrayBtn.setAttribute('aria-pressed', 'true');
+          xrayBtn.textContent = '心肌半透明透視：開';
+        }
+      },
+    });
+
+    mountCirculationWidget(document.getElementById('circulation-mount'), {
+      compact: true,
+      onTick(state) {
+        sim.syncFromCirculation(state);
+        if (anatomyGuide) anatomyGuide.syncBodyFlow(state.flowProgress);
+        pulseBadge.textContent = `3D 搏動模擬：${state.beat.label}`;
+      },
+      onStepSelect(step) {
+        if (stepPresetMap[step.id]) {
+          sim.setCameraPreset(stepPresetMap[step.id]);
+        }
+      },
+    });
+
+    renderLicenseBlock(document.getElementById('license-footer'));
+  </script>
+</body>
+</html>

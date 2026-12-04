@@ -535,20 +535,691 @@ model-viewer {
   margin-block-start: 8px !important;
 }
 
-/* 粗略觸控裝置加大點擊熱區 */
-@media (pointer: coarse) {
-  .btn,
-  .nav-link {
-    min-block-size: 46px;
+/* ==========================================================================
+   心臟跳動與血液循環互動教學模組樣式（手機友善 RWD）
+   ========================================================================== */
+
+.circ-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.circ-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.circ-header h2,
+.circ-header h3 {
+  margin-block-start: 6px;
+  margin-block-end: 0;
+}
+
+.circ-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.legend-blue {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.legend-red {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.legend-lung {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+
+.legend-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-blue {
+  background: #2563eb;
+}
+
+.dot-red {
+  background: #dc2626;
+}
+
+.dot-lung {
+  background: linear-gradient(90deg, #2563eb 0%, #dc2626 100%);
+}
+
+.circ-disclaimer {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border-inline-start: 4px solid var(--teal);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.circ-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.circ-speed-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.circ-speed-btn {
+  min-inline-size: 48px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+/* 心跳三階段指示 */
+.phase-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .phase-strip {
+    grid-template-columns: 1fr;
   }
 }
 
-/* 減少動態偏好 */
+.phase-pill {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: #fafbfc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.phase-pill strong {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.phase-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.phase-pill.is-active strong {
+  color: var(--accent);
+}
+
+.phase-live-desc {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+/* SVG 圖解容器 */
+.circ-stage-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  overflow-x: auto;
+}
+
+.circ-svg {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 300px;
+  max-inline-size: 760px;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.zone-lungs {
+  fill: #f5f3ff;
+  stroke: #ddd6fe;
+  stroke-width: 1.2;
+}
+
+.zone-body {
+  fill: #f8fafc;
+  stroke: #cbd5e1;
+  stroke-width: 1.2;
+}
+
+.heart-outer {
+  fill: #fff7f6;
+  stroke: #d6a5a1;
+  stroke-width: 2;
+}
+
+.chamber-ra {
+  fill: #dbeafe;
+  stroke: #2563eb;
+  stroke-width: 2;
+}
+
+.chamber-rv {
+  fill: #bfdbfe;
+  stroke: #1d4ed8;
+  stroke-width: 2;
+}
+
+.chamber-la {
+  fill: #fee2e2;
+  stroke: #dc2626;
+  stroke-width: 2;
+}
+
+.chamber-lv {
+  fill: #fecaca;
+  stroke: #b91c1c;
+  stroke-width: 2.2;
+}
+
+.chamber-title {
+  font-size: 14px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+.chamber-sub {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #334155;
+}
+
+.valve-arrow {
+  font-size: 13px;
+  fill: #475569;
+}
+
+.svg-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+.svg-sub {
+  font-size: 11px;
+  fill: #334155;
+}
+
+.svg-gas-co2 {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: #475569;
+}
+
+.svg-gas-o2 {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: #15803d;
+}
+
+.label-pill-blue {
+  fill: #eff6ff;
+  stroke: #93c5fd;
+  stroke-width: 1.2;
+}
+
+.label-pill-red {
+  fill: #fef2f2;
+  stroke: #fca5a5;
+  stroke-width: 1.2;
+}
+
+.label-bold-blue {
+  font-size: 12.5px;
+  font-weight: 800;
+  fill: #1d4ed8;
+}
+
+.label-bold-red {
+  font-size: 12.5px;
+  font-weight: 800;
+  fill: #b91c1c;
+}
+
+.label-small {
+  font-size: 10.5px;
+  fill: #475569;
+}
+
+/* 11 步驟循環路徑 */
+.pathway-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pathway-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pathway-hint {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.pathway-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  font-size: 0.76rem;
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.step-low {
+  border-color: #93c5fd;
+}
+
+.step-high {
+  border-color: #fca5a5;
+}
+
+.step-exchange {
+  border-color: #a5b4fc;
+}
+
+.step-chip[aria-current='step'].step-low {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.step-chip[aria-current='step'].step-high {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.step-chip[aria-current='step'].step-exchange,
+.step-chip[aria-current='step'].step-transition-to-low {
+  background: #4338ca;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+
+.step-chip[aria-current='step'] .step-num {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.step-detail-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background: #fafbfc;
+}
+
+.step-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 6px;
+}
+
+.step-detail-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.inline-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.tag-blue {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.tag-red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tag-lung {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.tag-mix {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.lung-callout {
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
+  background: #eef2ff;
+  border: 1px solid #a5b4fc;
+  color: #1e1b4b;
+  font-size: 0.92rem;
+}
+
+.lung-callout p {
+  margin: 4px 0 0;
+}
+
+/* 3D / AR 模型區溫和脈動光效外框（教學示意，非模型網格收縮） */
+.viewer-shell.pulse-atrial {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 10px 28px rgba(37, 99, 235, 0.14);
+}
+
+.viewer-shell.pulse-ventricular {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.42), 0 10px 30px rgba(220, 38, 38, 0.18);
+}
+
+.viewer-pulse-badge {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 6;
+  background: rgba(15, 23, 42, 0.8);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.license-refs {
+  margin-block-start: 8px !important;
+  font-size: 0.84rem;
+}
+
+/* 雙欄並排（桌機並排、手機垂直堆疊） */
+.split-learn-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .split-learn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   同步即時心電圖（ECG）＋ 四大腔室解剖導覽 ＋ 全身體循環樣式
+   ========================================================================== */
+
+.ecg-panel {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid #1e3246;
+  background: #0b1520;
+  color: #e2e8f0;
+}
+
+.ecg-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-block-end: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.84rem;
+}
+
+.ecg-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ecg-wave-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.ecg-wave-badge.is-p {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+.ecg-wave-badge.is-qrs {
+  background: rgba(239, 68, 68, 0.24);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.ecg-wave-badge.is-t {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.ecg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.ecg-tag {
+  font-weight: 700;
+}
+
+.ecg-p {
+  color: #93c5fd;
+}
+
+.ecg-qrs {
+  color: #fca5a5;
+}
+
+.ecg-t {
+  color: #6ee7b7;
+}
+
+.ecg-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 680 / 136;
+}
+
+/* 四大腔室解剖與全身體循環雙欄 */
+.anatomy-edu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .anatomy-edu-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chamber-tabs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-end: 14px;
+}
+
+.chamber-group-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-block-end: 6px;
+}
+
+.chamber-btn-row,
+.organ-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chamber-btn[aria-pressed='true'],
+.organ-btn-row .step-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.chamber-detail-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: #fafbfc;
+}
+
+.anatomy-dl {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.anatomy-dl > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+@media (max-width: 520px) {
+  .anatomy-dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.anatomy-dl dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.anatomy-dl dd {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.body-flow-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  padding: 8px;
+  margin-block-end: 12px;
+}
+
+.body-flow-svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 540px;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+/* 粗略觸控裝置加大點擊熱區 */
+@media (pointer: coarse) {
+  .btn,
+  .nav-link,
+  .step-chip {
+    min-block-size: 44px;
+  }
+}
+
+/* 減少動態偏好：僅放緩／停用空間過渡，不破壞色塊與焦點回饋 */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  .btn,
+  .nav-link,
+  .phase-pill,
+  .step-chip,
+  .viewer-loading {
+    transition: none;
   }
 }

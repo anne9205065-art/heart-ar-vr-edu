@@ -19,6 +19,23 @@ export const MODEL_CONFIG = {
   curatorUrl: 'https://github.com/organui/heart-3d',
   attributionText:
     'BodyParts3D, © The Database Center for Life Science (DBCLS), licensed under CC BY 4.0; curated into GLB by OrganUI (organui/heart-3d) and normalized to 2:1 teaching scale for shared AR/VR use.',
+  hasBuiltInAnimation: false,
+  animationCheckNote:
+    '經檢視 public/models/heart.glb 檔案結構，此模型為靜態解剖網格（animations: 0，無內建骨骼或變形動畫）。頁面中的心跳節律光效與血液循環流動粒子皆為獨立製作的「教學示意」，並非模型本體的真實解剖肌肉收縮。',
+  nhlbiReferences: [
+    {
+      title: 'NHLBI — How Blood Flows through the Heart（心臟血流路徑）',
+      url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow',
+    },
+    {
+      title: 'NHLBI — How the Heart Beats（心房與心室收縮舒張節律）',
+      url: 'https://www.nhlbi.nih.gov/health/heart/heart-beats',
+    },
+    {
+      title: 'NHLBI — How the Lungs Work（肺部氣體交換：氧氣與二氧化碳）',
+      url: 'https://www.nhlbi.nih.gov/health/lungs',
+    },
+  ],
   structures: [
     {
       id: 'right-atrium',
@@ -117,5 +134,14 @@ export function renderLicenseBlock(container) {
       ｜授權條款：<a href="${MODEL_CONFIG.licenseUrl}" target="_blank" rel="noopener noreferrer">${MODEL_CONFIG.licenseName}</a>
     </p>
     <p class="license-quote" lang="en">${MODEL_CONFIG.attributionText}</p>
+    <p class="license-refs">
+      <strong>生理與換氣教學參考資料（NIH / NHLBI）</strong>：
+      ${MODEL_CONFIG.nhlbiReferences
+        .map(
+          (ref) =>
+            `<a href="${ref.url}" target="_blank" rel="noopener noreferrer">${ref.title}</a>`
+        )
+        .join(' ｜ ')}
+    </p>
   `;
 }

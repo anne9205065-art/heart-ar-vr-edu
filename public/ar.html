@@ -26,6 +26,7 @@
           <li><a id="nav-preview" class="nav-link" href="./ar.html?mode=preview">3D 預覽</a></li>
           <li><a id="nav-ar" class="nav-link" href="./ar.html?mode=ar">手機 AR</a></li>
           <li><a class="nav-link" href="./vr.html">VR 體驗</a></li>
+          <li><a class="nav-link" href="./circulation.html">心跳與循環</a></li>
         </ul>
       </nav>
     </div>
@@ -46,7 +47,8 @@
     </div>
 
     <section aria-label="互動 3D 心臟與 AR 檢視器">
-      <div class="viewer-shell">
+      <div id="viewer-shell" class="viewer-shell">
+        <div id="pulse-badge" class="viewer-pulse-badge" aria-live="polite">心跳示意：舒張充盈（靜態模型＋外框光效）</div>
         <model-viewer
           id="heart-viewer"
           src="./models/heart.glb"
@@ -82,6 +84,10 @@
       </div>
     </section>
 
+    <section class="panel" aria-label="心臟跳動與血液循環互動教學">
+      <div id="circulation-mount"></div>
+    </section>
+
     <section class="panel" aria-labelledby="ar-fallback-heading">
       <h2 id="ar-fallback-heading">若目前設備或瀏覽器不支援 AR 的替代觀看方式</h2>
       <ul>
@@ -103,6 +109,7 @@
 
   <script type="module">
     import { MODEL_CONFIG, renderLicenseBlock } from './js/model-config.js';
+    import { mountCirculationWidget } from './js/circulation-widget.js';
 
     const params = new URLSearchParams(window.location.search);
     const mode = params.get('mode') === 'ar' ? 'ar' : 'preview';
@@ -201,6 +208,35 @@
       viewer.cameraOrbit = '0deg 82deg auto';
       viewer.cameraTarget = 'auto auto auto';
       viewer.fieldOfView = 'auto';
+    });
+
+    // 掛載心臟跳動與血液循環教學示意，並與檢視器外框溫和脈動光效同步
+    const viewerShell = document.getElementById('viewer-shell');
+    const pulseBadge = document.getElementById('pulse-badge');
+    const stepOrbitMap = {
+      'vena-cava': '-65deg 78deg auto',
+      'right-atrium': '-60deg 82deg auto',
+      'right-ventricle': '0deg 82deg auto',
+      'pulmonary-artery': '10deg 72deg auto',
+      'lung-exchange': '0deg 68deg auto',
+      'pulmonary-vein': '175deg 80deg auto',
+      'left-atrium': '180deg 82deg auto',
+      'left-ventricle': '65deg 82deg auto',
+      aorta: '35deg 68deg auto',
+    };
+
+    mountCirculationWidget(document.getElementById('circulation-mount'), {
+      compact: true,
+      onTick({ beat }) {
+        viewerShell.classList.toggle('pulse-atrial', beat.key === 'atrial');
+        viewerShell.classList.toggle('pulse-ventricular', beat.key === 'ventricular');
+        pulseBadge.textContent = `教學示意：${beat.label}（靜態模型＋光效）`;
+      },
+      onStepSelect(step) {
+        if (stepOrbitMap[step.id]) {
+          viewer.cameraOrbit = stepOrbitMap[step.id];
+        }
+      },
     });
 
     // 渲染 11 處構造對照與授權頁尾
