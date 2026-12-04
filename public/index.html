@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人體心臟構造｜AR／VR 教材測試首頁</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>人體心臟構造 AR／VR 教材</span>
+      </a>
+      <nav aria-label="主要導覽">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html" aria-current="page">首頁</a></li>
+          <li><a class="nav-link" href="./ar.html?mode=preview">3D 預覽</a></li>
+          <li><a class="nav-link" href="./ar.html?mode=ar">手機 AR</a></li>
+          <li><a class="nav-link" href="./vr.html">VR 體驗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main" tabindex="-1">
+    <section class="hero">
+      <div class="eyebrow">單一 3D 模型共用測試架構</div>
+      <h1>人體心臟構造：3D、AR 與 VR 互動教材</h1>
+      <p class="lead">
+        本測試專案驗證「<strong>同一份 3D 心臟模型同時供給 3D 預覽、手機 AR 與 VR 體驗</strong>」。
+        三種模式皆直接讀取同一份 <code>public/models/heart.glb</code>，確保解剖構造、分色材質與比例完全一致。
+      </p>
+      <ul class="meta-pills" role="list">
+        <li class="meta-pill">共用模型：<code>public/models/heart.glb</code></li>
+        <li class="meta-pill">檔案大小：2.41 MB（glTF 2.0）</li>
+        <li class="meta-pill">比例：2:1 教學教具（約 28.6 cm 高）</li>
+        <li class="meta-pill">授權：CC BY 4.0</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="entries-heading">
+      <h2 id="entries-heading">選擇體驗模式</h2>
+      <div class="entry-grid">
+        <article class="entry-card">
+          <span class="card-badge badge-preview">電腦／手機皆可用</span>
+          <h3>3D 預覽</h3>
+          <p>免頭顯、免裝 App，直接在瀏覽器中以滑鼠或手指 360° 旋轉、縮放並切換前後左右解剖視角。</p>
+          <ul class="entry-features">
+            <li>採用 Google <code>&lt;model-viewer&gt;</code> 渲染</li>
+            <li>內建前面觀、背面觀、左右側視角快速切換</li>
+            <li>適合所有電腦與不支援 AR／VR 的裝置</li>
+          </ul>
+          <a class="btn btn-teal" href="./ar.html?mode=preview">進入 3D 預覽</a>
+        </article>
+
+        <article class="entry-card">
+          <span class="card-badge badge-ar">Android／iOS 手機</span>
+          <h3>手機 AR</h3>
+          <p>將 2:1 教學比例的 3D 心臟模型直接放置到真實桌面，走動觀察心臟外部血管與各視角立體構造。</p>
+          <ul class="entry-features">
+            <li>採用 Google <code>&lt;model-viewer&gt;</code>（WebXR / Scene Viewer / Quick Look）</li>
+            <li>直接共用同一份 <code>models/heart.glb</code></li>
+            <li>若裝置不支援 AR，頁面自動提供 3D 預覽替代模式</li>
+          </ul>
+          <a class="btn btn-primary" href="./ar.html?mode=ar">進入手機 AR</a>
+        </article>
+
+        <article class="entry-card">
+          <span class="card-badge badge-vr">頭顯／桌面皆可看</span>
+          <h3>VR 體驗</h3>
+          <p>進入 A-Frame 虛擬解剖觀察室近距離檢視心臟，支援切換 1:1／2:1／3:1 比例與「透視內部心室腔」。</p>
+          <ul class="entry-features">
+            <li>採用 <strong>A-Frame</strong> 與 WebXR 沉浸式 VR</li>
+            <li>直接共用同一份 <code>models/heart.glb</code></li>
+            <li>無 VR 頭顯時支援滑鼠拖曳、WASD 移動與按鈕操作</li>
+          </ul>
+          <a class="btn btn-indigo" href="./vr.html">進入 VR 體驗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="fallback-heading">
+      <h2 id="fallback-heading">設備相容性與替代觀看方式</h2>
+      <p class="lead" style="margin-bottom: 12px;">
+        若您目前的裝置或瀏覽器尚未支援原生 AR／VR，無須安裝外掛仍可完整觀看同一份 3D 心臟模型：
+      </p>
+      <ul>
+        <li><strong>電腦（Windows / macOS）</strong>：可直接開啟「3D 預覽」以滑鼠拖曳旋轉、滾輪縮放；或開啟「VR 體驗」以滑鼠環顧、<code>W/A/S/D</code> 移動並透視心室壁。</li>
+        <li><strong>Android 手機</strong>：使用 Chrome 開啟「手機 AR」點擊 AR 實景按鈕（需支援 Google Play Services for AR，且建議於 <code>localhost</code> 或 HTTPS 安全環境開啟）；若非 HTTPS 或不支援 ARCore，仍可於同頁面直接進行手指觸控 3D 預覽。</li>
+        <li><strong>VR 頭顯（Meta Quest 等）</strong>：在頭顯內建瀏覽器開啟「VR 體驗」，點擊右下角 VR 圖示或「進入 VR 模式」按鈕即可沉浸觀看。</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="anatomy-heading">
+      <h2 id="anatomy-heading">模型內含 11 個解剖構造分色對照</h2>
+      <p style="margin: 0; color: var(--ink-muted);">
+        以下為共用模型 <code>public/models/heart.glb</code> 內建的 11 個獨立命名構造與配色說明（於 3D、AR、VR 皆完全一致）：
+      </p>
+      <ul id="anatomy-list" class="anatomy-grid" role="list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div id="license-footer" class="footer-inner"></div>
+  </footer>
+
+  <script type="module">
+    import { MODEL_CONFIG, renderLicenseBlock } from './js/model-config.js';
+
+    const listEl = document.getElementById('anatomy-list');
+    listEl.innerHTML = MODEL_CONFIG.structures
+      .map(
+        (item) => `
+          <li class="anatomy-item">
+            <div class="anatomy-title">
+              <span class="swatch" style="background-color: ${item.color};" aria-hidden="true"></span>
+              <span>${item.zh}</span>
+            </div>
+            <div class="anatomy-en" lang="en">${item.en} (${item.id})</div>
+            <p class="anatomy-desc">${item.desc}</p>
+          </li>
+        `
+      )
+      .join('');
+
+    renderLicenseBlock(document.getElementById('license-footer'));
+  </script>
+</body>
+</html>

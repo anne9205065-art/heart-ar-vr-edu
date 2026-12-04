@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 預覽與手機 AR｜人體心臟構造</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>人體心臟構造 AR／VR 教材</span>
+      </a>
+      <nav aria-label="主要導覽">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">首頁</a></li>
+          <li><a id="nav-preview" class="nav-link" href="./ar.html?mode=preview">3D 預覽</a></li>
+          <li><a id="nav-ar" class="nav-link" href="./ar.html?mode=ar">手機 AR</a></li>
+          <li><a class="nav-link" href="./vr.html">VR 體驗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main" tabindex="-1">
+    <div style="margin-bottom: 16px;">
+      <div id="mode-eyebrow" class="eyebrow">Google &lt;model-viewer&gt;｜共用 models/heart.glb</div>
+      <h1 id="page-heading">人體心臟 3D 預覽與手機 AR</h1>
+      <p id="page-desc" class="lead" style="margin-bottom: 12px;">
+        使用單指／滑鼠拖曳旋轉模型、雙指或滾輪縮放；在支援 AR 的手機上可點擊右下角按鈕，將心臟投影至真實桌面。
+      </p>
+    </div>
+
+    <div id="ar-status-banner" class="status-banner" role="status" aria-live="polite">
+      <strong>正在偵測目前裝置與瀏覽器的 AR 支援狀態…</strong>
+      <p>模型載入完成後，將顯示可直接執行的觀看模式與替代方式。</p>
+    </div>
+
+    <section aria-label="互動 3D 心臟與 AR 檢視器">
+      <div class="viewer-shell">
+        <model-viewer
+          id="heart-viewer"
+          src="./models/heart.glb"
+          alt="人體心臟構造 3D 解剖模型，包含左右心房、心室壁、左右心室腔、主動脈、肺動脈幹、上腔靜脈與冠狀動脈"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-scale="auto"
+          camera-controls
+          touch-action="pan-y"
+          camera-orbit="0deg 82deg auto"
+          shadow-intensity="0.85"
+          exposure="1.05"
+          environment-image="neutral"
+          interaction-prompt="auto"
+        >
+          <button slot="ar-button" id="ar-button" type="button" class="btn btn-primary ar-launch-btn">
+            開啟手機 AR 實景檢視
+          </button>
+        </model-viewer>
+        <div id="viewer-loading" class="viewer-loading" aria-live="polite">
+          正在載入共用 3D 模型（models/heart.glb，2.41 MB）…
+        </div>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="模型視角控制">
+        <span class="toolbar-label">快速視角：</span>
+        <button type="button" class="btn btn-secondary" data-orbit="0deg 82deg auto">前面觀（Anterior）</button>
+        <button type="button" class="btn btn-secondary" data-orbit="180deg 82deg auto">背面觀（Posterior）</button>
+        <button type="button" class="btn btn-secondary" data-orbit="90deg 82deg auto">心臟左側</button>
+        <button type="button" class="btn btn-secondary" data-orbit="-90deg 82deg auto">心臟右側</button>
+        <button type="button" class="btn btn-secondary" id="btn-autorotate" aria-pressed="false">自動旋轉</button>
+        <button type="button" class="btn btn-secondary" id="btn-reset">重置視角</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="ar-fallback-heading">
+      <h2 id="ar-fallback-heading">若目前設備或瀏覽器不支援 AR 的替代觀看方式</h2>
+      <ul>
+        <li><strong>替代方式 1（本頁互動 3D 預覽）</strong>：即使裝置不支援 ARCore／ARKit 或處於一般電腦瀏覽器，您仍可直接於上方檢視器 360° 拖曳旋轉、縮放並切換前面觀／背面觀。</li>
+        <li><strong>替代方式 2（切換至 VR 觀察室）</strong>：可前往 <a href="./vr.html">VR 體驗頁（A-Frame）</a>，支援切換 1:1／2:1／3:1 比例與「隱藏心室壁透視內部腔室」。</li>
+        <li><strong>Android 手機完整啟用 AR 條件</strong>：需使用 Android <strong>Chrome</strong> 瀏覽器、裝置支援並已安裝 <strong>Google Play Services for AR</strong>；此外 WebXR AR 需於 <strong>HTTPS</strong> 或本機 <strong><code>http://localhost:8080</code></strong>（可透過 USB <code>adb reverse</code> 轉發）安全環境下執行。</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="ar-anatomy-heading">
+      <h2 id="ar-anatomy-heading">解剖部位顏色對照（共 11 處）</h2>
+      <ul id="anatomy-list" class="anatomy-grid" role="list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div id="license-footer" class="footer-inner"></div>
+  </footer>
+
+  <script type="module">
+    import { MODEL_CONFIG, renderLicenseBlock } from './js/model-config.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') === 'ar' ? 'ar' : 'preview';
+
+    // 導覽列高亮與模式標題
+    const navPreview = document.getElementById('nav-preview');
+    const navAr = document.getElementById('nav-ar');
+    if (mode === 'ar') {
+      navAr.setAttribute('aria-current', 'page');
+      document.title = '手機 AR 體驗｜人體心臟構造';
+      document.getElementById('page-heading').textContent = '手機 AR 實景檢視（人體心臟構造）';
+      document.getElementById('mode-eyebrow').textContent = '手機 AR 模式｜Google <model-viewer> 共用 models/heart.glb';
+    } else {
+      navPreview.setAttribute('aria-current', 'page');
+      document.title = '3D 預覽｜人體心臟構造';
+      document.getElementById('page-heading').textContent = '3D 互動預覽（人體心臟構造）';
+      document.getElementById('mode-eyebrow').textContent = '3D 預覽模式｜Google <model-viewer> 共用 models/heart.glb';
+    }
+
+    const viewer = document.getElementById('heart-viewer');
+    const loadingEl = document.getElementById('viewer-loading');
+    const statusBanner = document.getElementById('ar-status-banner');
+    const autoRotateBtn = document.getElementById('btn-autorotate');
+    const resetBtn = document.getElementById('btn-reset');
+
+    // 確保來源指向共用設定檔的同一份 heart.glb
+    viewer.src = MODEL_CONFIG.modelUrl;
+
+    // 尊重系統減少動態偏好
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && mode === 'preview') {
+      viewer.setAttribute('auto-rotate', '');
+      autoRotateBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    function updateArStatus() {
+      const isSecure = window.isSecureContext;
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const canAr = Boolean(viewer.canActivateAR);
+
+      if (canAr) {
+        statusBanner.classList.add('is-ok');
+        statusBanner.innerHTML = `
+          <strong>目前裝置支援 AR 實景檢視！</strong>
+          <p>請點擊畫面右下角的「開啟手機 AR 實景檢視」按鈕，將同一份 <code>models/heart.glb</code> 放置於真實桌面；若不想開啟相機，也可直接於上方操作 3D 旋轉預覽。</p>
+        `;
+      } else if ((isAndroid || isIOS) && !isSecure) {
+        statusBanner.classList.remove('is-ok');
+        statusBanner.innerHTML = `
+          <strong>目前為非 HTTPS 區網連線（${window.location.origin}），瀏覽器可能限制 AR 啟動</strong>
+          <p><strong>替代觀看方式</strong>：您仍可直接在上方以手指拖曳旋轉、雙指縮放進行 3D 預覽。若需於 Android 完整測試 AR，請改用 USB 連接並執行 <code>adb reverse tcp:8080 tcp:8080</code> 後，在手機開啟 <code>http://localhost:8080/ar.html?mode=ar</code>。</p>
+        `;
+      } else {
+        statusBanner.classList.remove('is-ok');
+        statusBanner.innerHTML = `
+          <strong>目前設備或瀏覽器不支援原生 AR（常見於電腦瀏覽器或未安裝 ARCore 的裝置）</strong>
+          <p><strong>替代觀看方式</strong>：已自動啟用上方 <strong>3D 互動預覽模式</strong>，您可使用滑鼠拖曳旋轉、滾輪縮放與快速視角按鈕觀察心臟 11 個解剖部位，或前往 <a href="./vr.html">VR 體驗頁</a> 透視心室內部腔室。</p>
+        `;
+      }
+    }
+
+    viewer.addEventListener('load', () => {
+      loadingEl.classList.add('is-hidden');
+      updateArStatus();
+    });
+
+    viewer.addEventListener('error', () => {
+      loadingEl.textContent = '模型載入失敗，請確認本機伺服器已啟動且 public/models/heart.glb 存在。';
+    });
+
+    // 若 CDN 尚在初始化，先於短暫延遲後檢查一次狀態
+    setTimeout(updateArStatus, 1200);
+
+    // 視角快速按鈕
+    document.querySelectorAll('[data-orbit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        viewer.cameraOrbit = btn.dataset.orbit;
+        viewer.fieldOfView = 'auto';
+      });
+    });
+
+    autoRotateBtn.addEventListener('click', () => {
+      const enabled = viewer.hasAttribute('auto-rotate');
+      if (enabled) {
+        viewer.removeAttribute('auto-rotate');
+        autoRotateBtn.setAttribute('aria-pressed', 'false');
+      } else {
+        viewer.setAttribute('auto-rotate', '');
+        autoRotateBtn.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      viewer.cameraOrbit = '0deg 82deg auto';
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+    });
+
+    // 渲染 11 處構造對照與授權頁尾
+    document.getElementById('anatomy-list').innerHTML = MODEL_CONFIG.structures
+      .map(
+        (item) => `
+          <li class="anatomy-item">
+            <div class="anatomy-title">
+              <span class="swatch" style="background-color: ${item.color};" aria-hidden="true"></span>
+              <span>${item.zh}</span>
+            </div>
+            <div class="anatomy-en" lang="en">${item.en}</div>
+            <p class="anatomy-desc">${item.desc}</p>
+          </li>
+        `
+      )
+      .join('');
+
+    renderLicenseBlock(document.getElementById('license-footer'));
+  </script>
+</body>
+</html>
