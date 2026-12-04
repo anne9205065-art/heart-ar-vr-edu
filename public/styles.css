@@ -1204,6 +1204,24 @@ model-viewer {
   margin-inline: auto;
 }
 
+.ar-launch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #fdf2f2 0%, #eef6ff 100%);
+  border: 1px solid #d5c7c7;
+}
+
+.ar-launch-bar p {
+  margin: 0;
+  flex: 1 1 220px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
 /* 粗略觸控裝置加大點擊熱區 */
 @media (pointer: coarse) {
   .btn,

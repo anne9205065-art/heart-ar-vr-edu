@@ -24,6 +24,40 @@
       margin-block-end: 12px;
     }
 
+    /* 相機背景 AR 替代模式（iOS Safari 或不支援 WebXR 之裝置）：全螢幕後鏡頭＋透明 3D 畫布 */
+    .sim-stage.is-camera-ar {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      block-size: 100dvh;
+      inline-size: 100vw;
+      border-radius: 0;
+      border: none;
+      margin: 0;
+      background: #000000;
+    }
+
+    .ar-camera-video {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 0;
+    }
+
+    .sim-stage.is-camera-ar .ar-camera-video {
+      display: block;
+    }
+
+    #sim-canvas-host {
+      position: relative;
+      z-index: 1;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
     .sim-legend-overlay {
       position: absolute;
       inset-block-end: 10px;
@@ -36,6 +70,11 @@
       pointer-events: none;
     }
 
+    .sim-stage.is-camera-ar .sim-legend-overlay,
+    .sim-stage.is-camera-ar .viewer-pulse-badge {
+      display: none;
+    }
+
     .sim-pill {
       font-size: 0.78rem;
       font-weight: 700;
@@ -44,6 +83,145 @@
       background: rgba(15, 23, 36, 0.82);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* 手機 AR 實景浮動 HUD（WebXR dom-overlay 與相機替代模式共用） */
+    .ar-overlay-root {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      pointer-events: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      font-family: inherit;
+    }
+
+    .ar-overlay-root.is-active {
+      display: flex;
+    }
+
+    .ar-hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .ar-circ-pill {
+      flex: 1;
+      background: rgba(11, 21, 32, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      backdrop-filter: blur(6px);
+    }
+
+    .ar-circ-pill strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .ar-circ-pill.is-pulmonary {
+      border-color: rgba(96, 165, 250, 0.75);
+    }
+
+    .ar-circ-pill.is-systemic {
+      border-color: rgba(248, 113, 113, 0.75);
+    }
+
+    .ar-exit-btn {
+      pointer-events: auto;
+      min-block-size: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(184, 50, 39, 0.92);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ar-hud-bottom {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(11, 21, 32, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      padding: 10px;
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+
+    .ar-ecg-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .ar-ecg-canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 66px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .ar-hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ar-mini-btn {
+      flex: 1 1 auto;
+      min-block-size: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ar-mini-btn.is-accent {
+      background: rgba(15, 107, 116, 0.95);
+      border-color: rgba(94, 234, 212, 0.55);
+    }
+
+    .ar-launch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-block-end: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #fdf2f2 0%, #eef6ff 100%);
+      border: 1px solid #d5c7c7;
+    }
+
+    .ar-launch-bar p {
+      margin: 0;
+      flex: 1 1 220px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
     }
   </style>
 </head>
@@ -74,22 +252,33 @@
 
   <main id="main-content" class="page-main" tabindex="-1">
     <div style="margin-bottom: 18px;">
-      <div class="eyebrow">3D 即時搏動＋脈動血流模擬｜共用 public/models/heart.glb</div>
-      <h1>心臟跳動與血液循環（3D 動態模擬）</h1>
+      <div class="eyebrow">3D 即時搏動＋血流＋心電圖＋手機 AR｜共用 public/models/heart.glb</div>
+      <h1>心臟跳動與血液循環（3D 與手機 AR 動態模擬）</h1>
       <p class="lead" style="margin-bottom: 10px;">
         直接驅動共用 3D 心臟模型進行<strong>「心房先收縮 ➔ 心室再收縮 ➔ 動脈脈動擴張 ➔ 舒張充盈」</strong>兩段式搏動，
-        並以半透明心肌透視內部 3D 藍／紅脈動血流與肺部氣體交換（可 360° 拖曳旋轉與縮放）。
+        同步呈現內部 3D 藍／紅脈動血流、即時心電圖（P–QRS–T）與肺／體循環，並支援於<strong>手機 AR 實景中一次呈現</strong>。
       </p>
     </div>
 
     <div class="split-learn-grid">
-      <!-- 左側／上方：Three.js 即時 3D 搏動心臟＋3D 脈動血流 -->
-      <section class="panel" aria-label="3D 即時搏動心臟與脈動血流場景">
-        <h2 style="font-size: 1.15rem; margin-bottom: 10px;">3D 心臟即時搏動與內部血流（可拖曳旋轉／縮放）</h2>
+      <!-- 左側／上方：Three.js 即時 3D 搏動心臟＋3D 脈動血流＋WebXR AR -->
+      <section class="panel" aria-label="3D 即時搏動心臟與手機 AR 場景">
+        <h2 style="font-size: 1.15rem; margin-bottom: 10px;">3D 心臟即時搏動與內部血流（可拖曳旋轉／縮放／開啟 AR）</h2>
+
+        <!-- 手機 AR 實景啟動列 -->
+        <div class="ar-launch-bar">
+          <button type="button" class="btn btn-primary" id="btn-start-live-ar">
+            開啟手機 AR（3D 搏動＋血流＋心電圖）
+          </button>
+          <p id="ar-cap-note" aria-live="polite">
+            正在偵測裝置 AR 能力…（Android Chrome 支援 WebXR 空間追蹤 AR；iPhone 自動啟用後鏡頭 AR 替代模式）
+          </p>
+        </div>
 
         <div id="sim-stage" class="sim-stage">
+          <video id="ar-camera-video" class="ar-camera-video" autoplay playsinline muted></video>
           <div id="pulse-badge" class="viewer-pulse-badge" aria-live="polite">教學示意：正在載入 3D 心臟…</div>
-          <div id="sim-canvas-host" style="inline-size: 100%; block-size: 100%;"></div>
+          <div id="sim-canvas-host"></div>
           <div class="sim-legend-overlay" aria-hidden="true">
             <span class="sim-pill">🔵 藍箭頭：含氧較少血</span>
             <span class="sim-pill">🔴 紅箭頭：含氧較多血</span>
@@ -116,12 +305,11 @@
         </div>
 
         <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);">
-          <strong>教學模擬說明</strong>：原始 <code>public/models/heart.glb</code> 為靜態解剖網格（不含內建動畫），本頁以程式將其 11 個解剖部位分組驅動，呈現依 NHLBI 生理順序設計的教學搏動與脈動血流。
-          如需體驗 <a href="./ar.html?mode=ar">手機 AR 桌面投影</a> 或 <a href="./vr.html">VR 頭顯沉浸觀察室</a>，皆共用同一份 <code>heart.glb</code>。
+          <strong>教學模擬說明</strong>：原始 <code>public/models/heart.glb</code> 為靜態解剖網格（不含內建動畫），本頁以程式將其 11 個解剖部位分組驅動，呈現依 NHLBI 生理順序設計的教學搏動、脈動血流與心電圖。
         </p>
       </section>
 
-      <!-- 右側／下方：同步控制列、平面圖解與 11 步驟循環 -->
+      <!-- 右側／下方：同步控制列、心電圖、平面圖解與 11 步驟循環 -->
       <section class="panel" aria-label="心臟跳動與血液循環互動控制與圖解">
         <div id="circulation-mount"></div>
       </section>
@@ -131,23 +319,69 @@
     <div id="anatomy-body-mount" style="margin-top: 24px;"></div>
   </main>
 
+  <!-- 手機 AR 實景浮動 HUD（WebXR dom-overlay 與後鏡頭 AR 替代模式共用） -->
+  <div id="ar-overlay-root" class="ar-overlay-root" aria-label="AR 實景控制與心電圖浮動介面">
+    <div class="ar-hud-top">
+      <div id="ar-circ-pill" class="ar-circ-pill is-pulmonary" aria-live="polite">
+        <strong id="ar-loop-title">🔵 肺循環：含氧較少的血 → 肺部換氣</strong>
+        <span id="ar-loop-desc">掃描桌面並點擊畫面可放置心臟，或直接拿手機靠近觀察。</span>
+      </div>
+      <button type="button" id="ar-btn-exit" class="ar-exit-btn">關閉 AR</button>
+    </div>
+
+    <div class="ar-hud-bottom">
+      <div class="ar-ecg-row">
+        <strong>即時心電圖（P–QRS–T）</strong>
+        <span id="ar-ecg-badge" class="ecg-wave-badge is-t">T 波／舒張</span>
+      </div>
+      <canvas id="ar-ecg-canvas" class="ar-ecg-canvas" width="420" height="72" aria-label="AR 實景同步心電圖波形"></canvas>
+      <div class="ar-hud-actions">
+        <button type="button" id="ar-btn-place" class="ar-mini-btn is-accent">放到桌面／置中</button>
+        <button type="button" id="ar-btn-xray" class="ar-mini-btn">透視心肌：開</button>
+        <button type="button" id="ar-btn-play" class="ar-mini-btn">暫停</button>
+        <button type="button" id="ar-btn-scale" class="ar-mini-btn">大小：2:1</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div id="license-footer" class="footer-inner"></div>
   </footer>
 
   <script type="module">
     import { MODEL_CONFIG, renderLicenseBlock } from './js/model-config.js';
-    import { mountCirculationWidget } from './js/circulation-widget.js';
+    import { mountCirculationWidget, drawEcgCanvas } from './js/circulation-widget.js';
     import { createHeart3DSimulation } from './js/heart-3d-sim.js';
     import { mountAnatomyAndBodyFlow } from './js/anatomy-guide.js';
 
+    const simStage = document.getElementById('sim-stage');
     const loadingEl = document.getElementById('viewer-loading');
     const pulseBadge = document.getElementById('pulse-badge');
     const xrayBtn = document.getElementById('btn-xray');
     const flowBtn = document.getElementById('btn-flow');
     const beatBtn = document.getElementById('btn-beat');
 
+    // AR 相關元素
+    const startArBtn = document.getElementById('btn-start-live-ar');
+    const arCapNote = document.getElementById('ar-cap-note');
+    const arOverlay = document.getElementById('ar-overlay-root');
+    const arVideo = document.getElementById('ar-camera-video');
+    const arCircPill = document.getElementById('ar-circ-pill');
+    const arLoopTitle = document.getElementById('ar-loop-title');
+    const arLoopDesc = document.getElementById('ar-loop-desc');
+    const arEcgCanvas = document.getElementById('ar-ecg-canvas');
+    const arEcgCtx = arEcgCanvas.getContext('2d');
+    const arEcgBadge = document.getElementById('ar-ecg-badge');
+    const arExitBtn = document.getElementById('ar-btn-exit');
+    const arPlaceBtn = document.getElementById('ar-btn-place');
+    const arXrayBtn = document.getElementById('ar-btn-xray');
+    const arPlayBtn = document.getElementById('ar-btn-play');
+    const arScaleBtn = document.getElementById('ar-btn-scale');
+
     let anatomyGuide = null;
+    let circulationCtrl = null;
+    let arIsActive = false;
+    let arScaleIsLifeSize = false;
 
     const sim = createHeart3DSimulation(document.getElementById('sim-canvas-host'), {
       modelUrl: MODEL_CONFIG.modelUrl,
@@ -162,17 +396,95 @@
           anatomyGuide.selectAnatomy(nodeId, true);
         }
       },
+      onXrFrameTick(dt) {
+        if (circulationCtrl) {
+          circulationCtrl.advanceExternal(dt);
+        }
+      },
+      onArSurfacePlaced() {
+        arLoopDesc.textContent = '已放置於桌面！拿手機靠近可看冠狀動脈與血流，繞到後方可看左心房。';
+      },
+      onArStateChange({ active, mode }) {
+        arIsActive = active;
+        arOverlay.classList.toggle('is-active', active);
+        simStage.classList.toggle('is-camera-ar', active && mode === 'camera');
+        if (circulationCtrl) {
+          circulationCtrl.setExternalClock(active && mode === 'webxr');
+        }
+        arPlaceBtn.style.display = mode === 'webxr' ? '' : 'none';
+        arScaleBtn.style.display = mode === 'webxr' ? '' : 'none';
+        if (active && mode === 'camera') {
+          arLoopDesc.textContent = '後鏡頭 AR 替代模式：單指旋轉、雙指縮放 3D 搏動心臟與內部血流。';
+        }
+      },
+    });
+
+    // 偵測 WebXR AR 能力並更新提示文字
+    sim.isWebXrArSupported().then((supported) => {
+      if (supported) {
+        arCapNote.textContent =
+          '✅ 此手機支援 WebXR 空間追蹤 AR！點擊按鈕即可在真實桌面呈現 3D 搏動心臟、藍紅血流、心電圖與肺／體循環。';
+      } else if (window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        arCapNote.textContent =
+          '此裝置不支援 WebXR（常見於 iPhone 或電腦）；點擊按鈕可改用「相機即時畫面＋3D 搏動心臟＋心電圖＋肺體循環」替代 AR 模式。';
+      } else {
+        arCapNote.textContent =
+          '需在 HTTPS 安全網址或 Android Chrome 開啟完整 AR；目前可直接於下方互動檢視 3D 搏動、血流與心電圖。';
+      }
+    });
+
+    // 防止點擊浮動 HUD 按鈕誤觸 WebXR 放置事件
+    arOverlay.addEventListener('beforexrselect', (e) => e.preventDefault());
+
+    startArBtn.addEventListener('click', async () => {
+      try {
+        await sim.startArMode({ overlayRootEl: arOverlay, videoEl: arVideo });
+      } catch (err) {
+        arCapNote.textContent =
+          '無法開啟相機或 AR（可能未允許相機權限或此裝置無相機）；您仍可直接使用下方 3D 搏動心臟、心電圖與肺／體循環模擬。';
+      }
+    });
+
+    arExitBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sim.stopArMode();
+    });
+
+    arPlaceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sim.placeHeartOnSurface();
     });
 
     let xrayOn = true;
     let flowOn = true;
     let beatOn = true;
 
-    xrayBtn.addEventListener('click', () => {
+    function toggleXray() {
       xrayOn = !xrayOn;
       sim.setXrayMode(xrayOn);
       xrayBtn.setAttribute('aria-pressed', String(xrayOn));
       xrayBtn.textContent = xrayOn ? '心肌半透明透視：開' : '心肌半透明透視：關（實體）';
+      arXrayBtn.textContent = xrayOn ? '透視心肌：開' : '透視心肌：關';
+    }
+
+    xrayBtn.addEventListener('click', toggleXray);
+    arXrayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleXray();
+    });
+
+    arPlayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!circulationCtrl) return;
+      const nowPlaying = circulationCtrl.togglePlay();
+      arPlayBtn.textContent = nowPlaying ? '暫停' : '播放';
+    });
+
+    arScaleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      arScaleIsLifeSize = !arScaleIsLifeSize;
+      sim.setArScale(arScaleIsLifeSize ? 0.5 : 1.0);
+      arScaleBtn.textContent = arScaleIsLifeSize ? '大小：1:1' : '大小：2:1';
     });
 
     flowBtn.addEventListener('click', () => {
@@ -216,16 +528,41 @@
           xrayOn = true;
           xrayBtn.setAttribute('aria-pressed', 'true');
           xrayBtn.textContent = '心肌半透明透視：開';
+          arXrayBtn.textContent = '透視心肌：開';
         }
       },
     });
 
-    mountCirculationWidget(document.getElementById('circulation-mount'), {
+    circulationCtrl = mountCirculationWidget(document.getElementById('circulation-mount'), {
       compact: true,
       onTick(state) {
         sim.syncFromCirculation(state);
         if (anatomyGuide) anatomyGuide.syncBodyFlow(state.flowProgress);
         pulseBadge.textContent = `3D 搏動模擬：${state.beat.label}`;
+
+        // AR 啟動時同步更新浮動 HUD 的肺／體循環標示與即時心電圖畫布
+        if (arIsActive) {
+          const step = state.step;
+          const isPulmonary = step.order >= 2 && step.order <= 7;
+          arCircPill.className = `ar-circ-pill ${isPulmonary ? 'is-pulmonary' : 'is-systemic'}`;
+          arLoopTitle.textContent = isPulmonary
+            ? `🔵 肺循環（步驟 ${step.order}/11：${step.name}）`
+            : `🔴 體循環（步驟 ${step.order}/11：${step.name}）`;
+          arLoopDesc.textContent = step.summary;
+
+          drawEcgCanvas(arEcgCtx, arEcgCanvas.width, arEcgCanvas.height, state.beat.cyclePos, state.beat, true);
+          if (state.beat.key === 'atrial') {
+            arEcgBadge.textContent = 'P 波（心房收縮）';
+            arEcgBadge.className = 'ecg-wave-badge is-p';
+          } else if (state.beat.key === 'ventricular') {
+            arEcgBadge.textContent = 'QRS（心室收縮）';
+            arEcgBadge.className = 'ecg-wave-badge is-qrs';
+          } else {
+            arEcgBadge.textContent = 'T 波／舒張';
+            arEcgBadge.className = 'ecg-wave-badge is-t';
+          }
+          arPlayBtn.textContent = state.playing ? '暫停' : '播放';
+        }
       },
       onStepSelect(step) {
         if (stepPresetMap[step.id]) {

@@ -154,6 +154,131 @@ export function evaluateHeartbeatPhase(u) {
 }
 
 /**
+ * 依據單次心跳週期進度 u ∈ [0, 1) 計算簡化標準心電圖（ECG）電壓值：
+ * P 波 (心房收縮)、QRS 波群 (心室收縮)、T 波 (心室舒張復極)
+ */
+export function sampleEcgVoltage(u) {
+  const t = ((u % 1) + 1) % 1;
+  const gauss = (center, width, amp) => amp * Math.exp(-Math.pow((t - center) / width, 2));
+  return (
+    gauss(0.12, 0.042, 0.22) +
+    gauss(0.252, 0.011, -0.14) +
+    gauss(0.282, 0.014, 1.0) +
+    gauss(0.312, 0.013, -0.24) +
+    gauss(0.65, 0.062, 0.32)
+  );
+}
+
+/**
+ * 在指定 Canvas 繪製同步即時心電圖波形（供主面板與手機 AR 浮動 HUD 共用）。
+ */
+export function drawEcgCanvas(ctx, w, h, currentBeatPos, beat, transparentBg = false) {
+  if (!ctx) return;
+  const baselineY = h * 0.68;
+  const ampPx = h * 0.5;
+
+  if (transparentBg) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(11, 21, 32, 0.72)';
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    ctx.fillStyle = '#0b1520';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += 20) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= h; y += 20) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  const cyclesShown = 2.0;
+  const cursorX = w * 0.78;
+
+  ctx.beginPath();
+  for (let px = 0; px <= w; px += 2) {
+    const u = currentBeatPos + ((px - cursorX) / w) * cyclesShown;
+    const y = baselineY - sampleEcgVoltage(u) * ampPx;
+    if (px === 0) ctx.moveTo(px, y);
+    else ctx.lineTo(px, y);
+  }
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  let prevX = 0;
+  let prevY = baselineY - sampleEcgVoltage(currentBeatPos - (cursorX / w) * cyclesShown) * ampPx;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+
+  for (let px = 2; px <= cursorX; px += 2) {
+    const u = currentBeatPos + ((px - cursorX) / w) * cyclesShown;
+    const um = ((u % 1) + 1) % 1;
+    const y = baselineY - sampleEcgVoltage(um) * ampPx;
+    const fade = 0.28 + 0.72 * (px / cursorX);
+
+    let col = `rgba(52, 211, 153, ${fade.toFixed(2)})`;
+    if (um >= 0.04 && um < 0.23) {
+      col = `rgba(96, 165, 250, ${fade.toFixed(2)})`;
+    } else if (um >= 0.23 && um < 0.42) {
+      col = `rgba(248, 113, 113, ${fade.toFixed(2)})`;
+    }
+
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(prevX, prevY);
+    ctx.lineTo(px, y);
+    ctx.stroke();
+    prevX = px;
+    prevY = y;
+  }
+
+  ctx.font = 'bold 10.5px sans-serif';
+  ctx.textAlign = 'center';
+  for (let k = -2; k <= 1; k++) {
+    const labelMarks = [
+      { pos: 0.12, text: 'P', color: '#93c5fd', yOff: -10 },
+      { pos: 0.282, text: 'QRS', color: '#fca5a5', yOff: -9 },
+      { pos: 0.65, text: 'T', color: '#6ee7b7', yOff: -10 },
+    ];
+    for (const mk of labelMarks) {
+      const px = cursorX + ((mk.pos + k - currentBeatPos) / cyclesShown) * w;
+      if (px > 16 && px < cursorX - 10) {
+        const vy = baselineY - sampleEcgVoltage(mk.pos) * ampPx + mk.yOff;
+        ctx.fillStyle = mk.color;
+        ctx.fillText(mk.text, px, Math.max(12, vy));
+      }
+    }
+  }
+
+  const curY = baselineY - sampleEcgVoltage(currentBeatPos) * ampPx;
+  const dotCol =
+    beat.key === 'atrial' ? '#60a5fa' : beat.key === 'ventricular' ? '#f87171' : '#34d399';
+
+  ctx.fillStyle = dotCol;
+  ctx.beginPath();
+  ctx.arc(cursorX, curY, 4.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = dotCol;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cursorX, curY, 9.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+/**
  * 掛載「心臟跳動與血液循環」互動示意面板至指定容器。
  *
  * @param {HTMLElement} container - 目標容器元素
@@ -446,131 +571,9 @@ export function mountCirculationWidget(container, options = {}) {
   const stepBtns = Array.from(container.querySelectorAll('[data-step-idx]'));
   const stepDetailEl = container.querySelector('[data-role="step-detail"]');
 
-  /**
-   * 依據單次心跳週期進度 u ∈ [0, 1) 計算簡化標準心電圖（ECG）電壓值：
-   * - P 波 (0.04 ~ 0.22)：心房去極化／心房先收縮
-   * - QRS 波群 (0.24 ~ 0.36)：心室去極化／心室強力收縮
-   * - ST 段 (0.36 ~ 0.55)：心室持續收縮射血
-   * - T 波 (0.56 ~ 0.78)：心室復極化／舒張充盈
-   */
-  function sampleEcgVoltage(u) {
-    const t = ((u % 1) + 1) % 1;
-    const gauss = (center, width, amp) => amp * Math.exp(-Math.pow((t - center) / width, 2));
-    return (
-      gauss(0.12, 0.042, 0.22) + // P 波（心房收縮）
-      gauss(0.252, 0.011, -0.14) + // Q 波
-      gauss(0.282, 0.014, 1.0) + // R 尖峰（心室收縮起動）
-      gauss(0.312, 0.013, -0.24) + // S 波
-      gauss(0.65, 0.062, 0.32) // T 波（心室舒張復極）
-    );
-  }
-
   function drawEcgMonitor(currentBeatPos, beat) {
     if (!ecgCtx || !ecgCanvas) return;
-    const w = ecgCanvas.width;
-    const h = ecgCanvas.height;
-    const baselineY = h * 0.68;
-    const ampPx = h * 0.52;
-
-    // 1. 醫院心電監護儀深色底與毫米方格線
-    ecgCtx.fillStyle = '#0b1520';
-    ecgCtx.fillRect(0, 0, w, h);
-
-    ecgCtx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
-    ecgCtx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 20) {
-      ecgCtx.beginPath();
-      ecgCtx.moveTo(x, 0);
-      ecgCtx.lineTo(x, h);
-      ecgCtx.stroke();
-    }
-    for (let y = 0; y <= h; y += 20) {
-      ecgCtx.beginPath();
-      ecgCtx.moveTo(0, y);
-      ecgCtx.lineTo(w, y);
-      ecgCtx.stroke();
-    }
-
-    // 畫面橫向顯示 2 個完整心跳週期；游標位於 76% 位置向右掃描感（波形向左連續推進）
-    const cyclesShown = 2.0;
-    const cursorX = w * 0.78;
-
-    // 繪製底層參考淡線（整條波段）
-    ecgCtx.beginPath();
-    for (let px = 0; px <= w; px += 2) {
-      const u = currentBeatPos + ((px - cursorX) / w) * cyclesShown;
-      const y = baselineY - sampleEcgVoltage(u) * ampPx;
-      if (px === 0) ecgCtx.moveTo(px, y);
-      else ecgCtx.lineTo(px, y);
-    }
-    ecgCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-    ecgCtx.lineWidth = 1.6;
-    ecgCtx.stroke();
-
-    // 繪製已掃描的高亮彩色波形（0 ~ cursorX，依區段著色：P=藍、QRS=紅、T/基線=綠）
-    let prevX = 0;
-    let prevY = baselineY - sampleEcgVoltage(currentBeatPos - (cursorX / w) * cyclesShown) * ampPx;
-    ecgCtx.lineWidth = 2.6;
-    ecgCtx.lineCap = 'round';
-
-    for (let px = 2; px <= cursorX; px += 2) {
-      const u = currentBeatPos + ((px - cursorX) / w) * cyclesShown;
-      const um = ((u % 1) + 1) % 1;
-      const y = baselineY - sampleEcgVoltage(um) * ampPx;
-      const fade = 0.28 + 0.72 * (px / cursorX);
-
-      let col = `rgba(52, 211, 153, ${fade.toFixed(2)})`; // T 波與舒張基線（綠）
-      if (um >= 0.04 && um < 0.23) {
-        col = `rgba(96, 165, 250, ${fade.toFixed(2)})`; // P 波（心房收縮：藍）
-      } else if (um >= 0.23 && um < 0.42) {
-        col = `rgba(248, 113, 113, ${fade.toFixed(2)})`; // QRS 波群（心室收縮：紅）
-      }
-
-      ecgCtx.strokeStyle = col;
-      ecgCtx.beginPath();
-      ecgCtx.moveTo(prevX, prevY);
-      ecgCtx.lineTo(px, y);
-      ecgCtx.stroke();
-      prevX = px;
-      prevY = y;
-    }
-
-    // 標註最近一個完整週期上的 P / QRS / T 文字標籤
-    ecgCtx.font = 'bold 11px sans-serif';
-    ecgCtx.textAlign = 'center';
-    for (let k = -2; k <= 1; k++) {
-      const labelMarks = [
-        { pos: 0.12, text: 'P', color: '#93c5fd', yOff: -12 },
-        { pos: 0.282, text: 'QRS', color: '#fca5a5', yOff: -10 },
-        { pos: 0.65, text: 'T', color: '#6ee7b7', yOff: -12 },
-      ];
-      for (const mk of labelMarks) {
-        const px = cursorX + ((mk.pos + k - currentBeatPos) / cyclesShown) * w;
-        if (px > 18 && px < cursorX - 10) {
-          const vy = baselineY - sampleEcgVoltage(mk.pos) * ampPx + mk.yOff;
-          ecgCtx.fillStyle = mk.color;
-          ecgCtx.fillText(mk.text, px, Math.max(14, vy));
-        }
-      }
-    }
-
-    // 游標光點（對齊此刻心臟搏動瞬間）
-    const curY = baselineY - sampleEcgVoltage(currentBeatPos) * ampPx;
-    const dotCol =
-      beat.key === 'atrial' ? '#60a5fa' : beat.key === 'ventricular' ? '#f87171' : '#34d399';
-
-    ecgCtx.fillStyle = dotCol;
-    ecgCtx.beginPath();
-    ecgCtx.arc(cursorX, curY, 5, 0, Math.PI * 2);
-    ecgCtx.fill();
-
-    ecgCtx.strokeStyle = dotCol;
-    ecgCtx.globalAlpha = 0.35;
-    ecgCtx.lineWidth = 2;
-    ecgCtx.beginPath();
-    ecgCtx.arc(cursorX, curY, 10, 0, Math.PI * 2);
-    ecgCtx.stroke();
-    ecgCtx.globalAlpha = 1;
+    drawEcgCanvas(ecgCtx, ecgCanvas.width, ecgCanvas.height, currentBeatPos, beat, false);
 
     if (ecgBadge) {
       if (beat.key === 'atrial') {
@@ -704,16 +707,22 @@ export function mountCirculationWidget(container, options = {}) {
     }
   }
 
+  let externalClockMode = false;
+
+  function stepClock(dt) {
+    if (!playing) return;
+    flowProgress = (flowProgress + (dt * speed) / 14) % 1;
+    beatProgress = (beatProgress + (dt * speed) / 1.5) % 1;
+    updateVisuals();
+  }
+
   function loop(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
 
-    if (playing) {
-      // 完整一圈循環約 14 秒（1x），單次心跳約 1.5 秒（約 40 BPM 慢速教學節奏，利於觀察心房→心室順序）
-      flowProgress = (flowProgress + (dt * speed) / 14) % 1;
-      beatProgress = (beatProgress + (dt * speed) / 1.5) % 1;
-      updateVisuals();
+    if (!externalClockMode) {
+      stepClock(dt);
     }
 
     rafId = requestAnimationFrame(loop);
@@ -775,6 +784,17 @@ export function mountCirculationWidget(container, options = {}) {
     },
     getState() {
       return { playing, speed, flowProgress, beatProgress };
+    },
+    setExternalClock(enabled) {
+      externalClockMode = Boolean(enabled);
+      lastTs = 0;
+    },
+    advanceExternal(dt) {
+      stepClock(dt);
+    },
+    togglePlay() {
+      playBtn.click();
+      return playing;
     },
   };
 }
